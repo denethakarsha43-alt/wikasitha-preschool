@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wikasitha Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bd:rgba(255,255,255,.24);--sh:0 10px 40px rgba(5,5,30,.45),inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.08);--mut:rgba(255,255,255,.88)}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;color:#fff;min-height:100vh;background:#0a0a28;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:radial-gradient(circle at 15% 10%,#2a1a6e,transparent 50%),radial-gradient(circle at 85% 90%,#5a1a7a,transparent 50%),#0a0a28}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.3;animation:dr 20s ease-in-out infinite alternate}
+.b1{width:420px;height:420px;background:#d63af9;left:8%;top:12%}.b2{width:480px;height:480px;background:#00b4ff;right:6%;top:6%;animation-delay:-6s}.b3{width:460px;height:460px;background:#6c3fc5;left:40%;bottom:-10%;animation-delay:-11s}
+@keyframes dr{to{transform:translate(60px,40px) scale(1.15)}}
+.glass{position:relative;background:linear-gradient(145deg,rgba(18,14,60,.72),rgba(10,8,38,.62));border:1px solid var(--bd);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);box-shadow:var(--sh);border-radius:26px}
+.glass::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.14),rgba(255,255,255,0) 30%)}
+.glass>*{position:relative}
+#login,#setup{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+#login .glass,#setup .glass{width:100%;max-width:420px;padding:34px 30px;text-align:center}
+#setup .glass{max-width:560px;text-align:left}
+h1{font-size:1.5rem;margin:8px 0 4px}.sub{color:var(--mut);font-size:.9rem;margin-bottom:20px}
+input,textarea,select{width:100%;padding:13px 16px;margin-bottom:12px;border-radius:16px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,20,.45);color:#fff;font:inherit;font-size:.95rem;outline:none}
+input::placeholder,textarea::placeholder{color:rgba(255,255,255,.7)}
+input:focus,textarea:focus,select:focus{border-color:#8ab4ff;box-shadow:0 0 0 3px rgba(138,180,255,.25)}
+input[type=file]{padding:10px}
+select option{background:#1a1650}
+textarea{min-height:90px;resize:vertical}
+label.chk{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:.92rem;cursor:pointer}label.chk input{width:auto;margin:0}
+.btn{padding:12px 22px;border-radius:50px;border:1px solid rgba(255,255,255,.4);background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.08));color:#fff;font:600 .9rem inherit;font-family:inherit;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3),inset 0 1.5px 0 rgba(255,255,255,.6);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.btn.pri{background:linear-gradient(180deg,#8a6bff,#5b3fd0)}.btn.danger{background:linear-gradient(180deg,rgba(255,90,110,.75),rgba(200,40,70,.65))}
+.btn.full{width:100%}.btn.sm{padding:7px 14px;font-size:.8rem}
+.err{color:#ffb3bd;font-size:.88rem;min-height:20px;margin:4px 0 8px;word-break:break-word}
+#app{display:none;position:relative;z-index:2;min-height:100vh;padding:18px;gap:18px}#app.on{display:flex}
+aside{width:250px;flex-shrink:0;padding:20px 14px;position:sticky;top:18px;height:calc(100vh - 36px);display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;font-weight:700}.brand span:first-child{font-size:1.7rem}
+.nav{display:flex;flex-direction:column;gap:4px;flex:1;overflow:auto}
+.nav button{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:16px;border:1px solid transparent;background:none;color:#fff;font:600 .92rem inherit;font-family:inherit;cursor:pointer;text-align:left}
+.nav button:hover{background:rgba(255,255,255,.14)}
+.nav button.on{background:rgba(138,107,255,.55);border-color:var(--bd);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5)}
+.badge{margin-left:auto;background:#ff5a78;border-radius:50px;font-size:.72rem;padding:2px 8px}
+main{flex:1;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;margin-bottom:18px;gap:10px;flex-wrap:wrap}.top h2{font-size:1.4rem}.top small{color:var(--mut)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:18px}
+.stat{padding:22px}.stat .n{font-size:2.2rem;font-weight:700;margin-top:6px}.stat .l{color:var(--mut);font-size:.85rem}
+.card{padding:22px;margin-bottom:18px}.card h3{margin-bottom:14px;font-size:1.05rem}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+.item{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:rgba(0,0,20,.4);border:1px solid rgba(255,255,255,.14);margin-bottom:10px;flex-wrap:wrap}
+.item .grow{flex:1;min-width:180px}.item b{display:block}.item span{color:var(--mut);font-size:.84rem;word-break:break-word}
+.item img{width:70px;height:70px;object-fit:cover;border-radius:14px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.emo{font-size:1.8rem}.empty{color:var(--mut);text-align:center;padding:26px}
+.tag{display:inline-block;padding:3px 10px;border-radius:50px;font-size:.72rem;background:rgba(138,180,255,.3);margin-left:6px}
+.tag.off{background:rgba(255,180,90,.35)}
+.note{color:var(--mut);font-size:.88rem;margin-bottom:12px;line-height:1.55}
+code,pre{background:rgba(0,0,0,.4);padding:2px 7px;border-radius:8px;font-size:.82rem}
+pre{display:block;padding:12px;overflow:auto;margin:8px 0}
+#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,100px);z-index:99;padding:12px 22px;border-radius:50px;background:rgba(40,30,110,.95);border:1px solid var(--bd);transition:transform .3s;font-weight:600;max-width:92vw;text-align:center}
+#toast.on{transform:translate(-50%,0)}#toast.bad{background:rgba(150,30,55,.96)}
+@media(max-width:860px){#app.on{flex-direction:column;padding:12px}aside{width:100%;height:auto;position:static;padding:12px}.nav{flex-direction:row;overflow-x:auto;flex:none}.nav button{white-space:nowrap}aside .out{display:none}}
+</style>
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<div id="setup" style="display:none"><div class="glass">
+  <div style="font-size:2.4rem">🔌</div><h1>Connect Supabase first</h1>
+  <p class="note">Open <code>supabase-config.js</code> and paste your Project URL and <b>anon public</b> key (Supabase → Project Settings → API). Then run <code>supabase-setup.sql</code> once in the SQL Editor. Reload this page afterwards.</p>
+</div></div>
+
+<div id="login" style="display:none"><div class="glass" id="lbox" onkeydown="if(event.key==='Enter')doLogin()">
+  <div style="font-size:2.6rem">🌈</div><h1>Wikasitha Admin</h1><p class="sub">Sign in to manage your website</p>
+  <input id="em" type="email" placeholder="Admin email" autocomplete="username">
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+  <div class="err" id="lerr"></div>
+  <button type="button" class="btn pri full" id="lbtn" onclick="doLogin()">Sign In</button>
+</div></div>
+
+<div id="app">
+  <aside class="glass">
+    <div class="brand"><span>🌈</span><span>Wikasitha<br><small style="color:var(--mut);font-weight:500">Admin</small></span></div>
+    <div class="nav" id="nav"></div>
+    <button class="btn out" onclick="logout()">Sign Out</button>
+  </aside>
+  <main>
+    <div class="glass top"><div><h2 id="ttl"></h2><small id="sub"></small></div><span id="who" style="color:var(--mut);font-size:.85rem"></span></div>
+    <div id="view"></div>
+  </main>
+</div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="supabase-config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m,bad){const t=$('toast');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',bad?6000:2600)}
+const cfg=window.WIK_CONFIG||{};const okc=v=>v&&!/PASTE_/.test(v);
+const sb=(okc(cfg.SUPABASE_URL)&&okc(cfg.SUPABASE_ANON_KEY)&&window.supabase)?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+const BUCKET='media';
+const errMsg=e=>(e&&(e.message||e.error_description||e.msg))||String(e);
+
+// ---------- auth ----------
+async function isAdmin(){const {data:{user}}=await sb.auth.getUser();if(!user)return false;
+ const {data,error}=await sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();return !error&&!!data}
+async function doLogin(){const er=$('lerr');er.textContent='';const b=$('lbtn');b.disabled=true;
+ try{const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+  if(error)throw error;
+  if(!(await isAdmin())){await sb.auth.signOut();throw new Error('This account is not an authorised administrator. Add it to the admins table (see supabase-setup.sql).')}
+  await start()}
+ catch(e){er.textContent=/invalid login/i.test(errMsg(e))?'Invalid email or password.':errMsg(e)}
+ b.disabled=false}
+async function logout(){await sb.auth.signOut();location.reload()}
+
+// ---------- shell ----------
+const MENU=[['overview','🏠','Overview'],['gallery','🖼️','Gallery'],['events','📅','Events'],['news','📢','Announcements'],['teachers','👩‍🏫','Teachers'],['content','✏️','Site Content'],['messages','💬','Messages']];
+let cur='overview',unread=0;
+async function start(){$('login').style.display='none';$('app').classList.add('on');
+ const {data:{user}}=await sb.auth.getUser();$('who').textContent='👤 '+user.email;
+ $('nav').innerHTML=MENU.map(m=>`<button id="m_${m[0]}" onclick="go('${m[0]}')"><span>${m[1]}</span>${m[2]}${m[0]==='messages'?'<span class="badge" id="ub" style="display:none"></span>':''}</button>`).join('');
+ go('overview');refreshBadge()}
+async function refreshBadge(){const {count}=await sb.from('messages').select('id',{count:'exact',head:true}).eq('is_read',false);unread=count||0;const b=$('ub');if(b){b.textContent=unread;b.style.display=unread?'inline':'none'}}
+async function go(id){cur=id;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.id==='m_'+id));
+ const m=MENU.find(x=>x[0]===id);$('ttl').textContent=m[1]+' '+m[2];
+ $('sub').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+ $('view').innerHTML='<div class="glass card"><div class="empty">Loading…</div></div>';
+ try{$('view').innerHTML=await VIEWS[id]()}catch(e){$('view').innerHTML=`<div class="glass card"><h3>⚠️ Could not load</h3><div class="err">${esc(errMsg(e))}</div></div>`}}
+const redraw=()=>go(cur);
+const val=id=>($(id)?.value||'').trim();
+const chk=id=>!!$(id)?.checked;
+async function must(p){const r=await p;if(r.error)throw r.error;return r.data}
+
+// ---------- storage helpers ----------
+function shrink(file,max=1600,q=.85){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=()=>rej(new Error('Could not read '+file.name));
+ r.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error(file.name+' is not a valid image'));
+  im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+   c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('Could not process '+file.name)),'image/jpeg',q)};im.src=r.result};r.readAsDataURL(file)})}
+async function upload(file,folder){const blob=await shrink(file);const path=`${folder}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+ const {error}=await sb.storage.from(BUCKET).upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw new Error('Storage upload failed: '+errMsg(error));
+ return {path,url:sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl}}
+async function rmFile(path){if(!path)return;const {error}=await sb.storage.from(BUCKET).remove([path]);if(error)throw new Error('Storage delete failed: '+errMsg(error))}
+function busy(id,on,label){const b=$(id);if(!b)return;b.disabled=on;if(label)b.textContent=label}
+
+// ---------- views ----------
+const cnt=async t=>{const {count,error}=await sb.from(t).select('id',{count:'exact',head:true});if(error)throw error;return count||0};
+const pubTag=p=>p?'<span class="tag">Published</span>':'<span class="tag off">Draft</span>';
+const VIEWS={
+async overview(){const [g,e,a,t,m]=await Promise.all(['gallery','events','announcements','teachers','messages'].map(cnt));
+ return `<div class="grid">${[['🖼️',g,'Photos'],['📅',e,'Events'],['📢',a,'Announcements'],['👩‍🏫',t,'Teachers'],['💬',m,'Messages']].map(s=>`<div class="glass stat"><div>${s[0]}</div><div class="n">${s[1]}</div><div class="l">${s[2]}</div></div>`).join('')}</div>
+ <div class="glass card"><h3>Everything here is live</h3><p class="note">Anything you publish is saved straight to your Supabase database and storage, and the public website shows it automatically — no copying, no editing website files.</p>
+ <div class="row"><button class="btn pri" onclick="go('gallery')">＋ Upload photos</button><button class="btn" onclick="go('events')">＋ Add event</button><button class="btn" onclick="go('news')">＋ Announcement</button></div></div>`},
+
+// ----- GALLERY -----
+async gallery(){const rows=await must(sb.from('gallery').select('*').order('created_at',{ascending:false}));
+ return `<div class="glass card"><h3>Upload photos</h3>
+ <input id="g_f" type="file" accept="image/*" multiple>
+ <div class="row"><input id="g_a" placeholder="Album name (e.g. Sports Day)"><input id="g_c" placeholder="Caption"></div>
+ <label class="chk"><input type="checkbox" id="g_p" checked> Publish immediately</label>
+ <label class="chk"><input type="checkbox" id="g_ft"> Feature on the homepage</label>
+ <div class="err" id="g_err"></div><button class="btn pri" id="g_btn" onclick="pubGallery()">Publish</button></div>
+ <div class="glass card"><h3>Photos (${rows.length})</h3>${rows.length?rows.map(r=>`<div class="item"><img src="${esc(r.image_url)}" alt=""><div class="grow"><b>${esc(r.caption||'(no caption)')}</b><span>${esc(r.album)}</span><br>${pubTag(r.published)}${r.featured?'<span class="tag">★ Featured</span>':''}</div>
+ <div class="acts"><button class="btn sm" onclick="togGal('${r.id}','published',${!r.published})">${r.published?'Unpublish':'Publish'}</button><button class="btn sm" onclick="togGal('${r.id}','featured',${!r.featured})">${r.featured?'Unfeature':'Feature'}</button><button class="btn sm" onclick="editCap('${r.id}')">Edit caption</button><button class="btn danger sm" onclick="delGal('${r.id}')">Delete</button></div></div>`).join(''):'<div class="empty">No photos yet.</div>'}</div>`},
+
+// ----- EVENTS -----
+async events(){const rows=await must(sb.from('events').select('*').order('event_date',{ascending:true}));window._ev=rows;
+ return `<div class="glass card"><h3 id="e_h">Add event</h3><input type="hidden" id="e_id">
+ <div class="row"><input id="e_t" placeholder="Event title"><input id="e_d" type="date"></div>
+ <div class="row"><select id="e_tag"><option>All Ages</option><option>Cultural</option><option>Family Event</option><option>Holiday</option><option>Meeting</option><option>Celebration</option></select>
+ <select id="e_emo">${['🎉','🎓','🎨','🎭','🌳','📚','🎂','🏆','🌸','🎤'].map(m=>`<option>${m}</option>`).join('')}</select></div>
+ <textarea id="e_desc" placeholder="Description"></textarea>
+ <p class="note" id="e_pn">Poster (optional):</p><input id="e_f" type="file" accept="image/*">
+ <label class="chk"><input type="checkbox" id="e_p" checked> Publish</label>
+ <div class="err" id="e_err"></div><div class="row"><button class="btn pri" id="e_btn" onclick="saveEvent()">Publish event</button><button class="btn" id="e_cancel" style="display:none" onclick="redraw()">Cancel edit</button></div></div>
+ <div class="glass card"><h3>Events (${rows.length})</h3>${rows.length?rows.map(r=>`<div class="item">${r.poster_url?`<img src="${esc(r.poster_url)}" alt="">`:`<div class="emo">${esc(r.emoji)}</div>`}<div class="grow"><b>${esc(r.title)}<span class="tag">${esc(r.tag)}</span></b><span>${esc(r.event_date)} — ${esc(r.description)}</span><br>${pubTag(r.published)}</div>
+ <div class="acts"><button class="btn sm" onclick="togRow('events','${r.id}',${!r.published})">${r.published?'Unpublish':'Publish'}</button><button class="btn sm" onclick="editEvent('${r.id}')">Edit</button><button class="btn danger sm" onclick="delEvent('${r.id}')">Delete</button></div></div>`).join(''):'<div class="empty">No events yet.</div>'}</div>`},
+
+// ----- ANNOUNCEMENTS -----
+async news(){const rows=await must(sb.from('announcements').select('*').order('created_at',{ascending:false}));window._an=rows;
+ return `<div class="glass card"><h3 id="a_h">New announcement</h3><input type="hidden" id="a_id"><input id="a_t" placeholder="Headline"><textarea id="a_b" placeholder="Write the announcement…"></textarea>
+ <label class="chk"><input type="checkbox" id="a_p" checked> Publish</label><div class="err" id="a_err"></div>
+ <div class="row"><button class="btn pri" id="a_btn" onclick="saveAnn()">Publish announcement</button><button class="btn" id="a_cancel" style="display:none" onclick="redraw()">Cancel edit</button></div></div>
+ <div class="glass card"><h3>Announcements (${rows.length})</h3>${rows.length?rows.map(r=>`<div class="item"><div class="emo">📢</div><div class="grow"><b>${esc(r.title)}</b><span>${esc(r.body)}</span><br>${pubTag(r.published)}</div>
+ <div class="acts"><button class="btn sm" onclick="togRow('announcements','${r.id}',${!r.published})">${r.published?'Unpublish':'Publish'}</button><button class="btn sm" onclick="editAnn('${r.id}')">Edit</button><button class="btn danger sm" onclick="delRow('announcements','${r.id}')">Delete</button></div></div>`).join(''):'<div class="empty">No announcements yet.</div>'}</div>`},
+
+// ----- TEACHERS -----
+async teachers(){const rows=await must(sb.from('teachers').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:true}));window._tc=rows;
+ return `<div class="glass card"><h3 id="t_h">Add teacher profile</h3><p class="note">Once at least one teacher is published here, the website shows these profiles instead of its built-in ones.</p><input type="hidden" id="t_id">
+ <div class="row"><input id="t_n" placeholder="Name (e.g. Mrs. Shama)"><input id="t_r" placeholder="Role (e.g. Head Principal)"></div>
+ <input id="t_x" placeholder="Experience line (e.g. ✨ Co-Founder · 30+ years)"><textarea id="t_m" placeholder="Motto / quote"></textarea>
+ <div class="row"><select id="t_a"><option value="yellow">Gold</option><option value="cyan">Cyan</option><option value="purple2">Purple</option><option value="pink">Pink</option><option value="green">Green</option></select><input id="t_o" type="number" placeholder="Order (1 = first)" value="1"></div>
+ <p class="note">Photo:</p><input id="t_f" type="file" accept="image/*"><label class="chk"><input type="checkbox" id="t_p" checked> Publish</label>
+ <div class="err" id="t_err"></div><div class="row"><button class="btn pri" id="t_btn" onclick="saveTeacher()">Save teacher</button><button class="btn" id="t_cancel" style="display:none" onclick="redraw()">Cancel edit</button></div></div>
+ <div class="glass card"><h3>Teachers (${rows.length})</h3>${rows.length?rows.map(r=>`<div class="item">${r.photo_url?`<img src="${esc(r.photo_url)}" alt="">`:'<div class="emo">👩‍🏫</div>'}<div class="grow"><b>${esc(r.name)}</b><span>${esc(r.role)} · order ${r.sort_order}</span><br>${pubTag(r.published)}</div>
+ <div class="acts"><button class="btn sm" onclick="togRow('teachers','${r.id}',${!r.published})">${r.published?'Unpublish':'Publish'}</button><button class="btn sm" onclick="editTeacher('${r.id}')">Edit</button><button class="btn danger sm" onclick="delTeacher('${r.id}')">Delete</button></div></div>`).join(''):'<div class="empty">No teacher profiles yet.</div>'}</div>`},
+
+// ----- SITE CONTENT -----
+async content(){const rows=await must(sb.from('site_settings').select('*'));const m={};rows.forEach(r=>m[r.key]=r.value);window._st=m;
+ const F=[['hero_badge','Homepage badge line','🌟 Est. 1992 · Ganemulla, Sri Lanka · Free Education'],['hours_days','Opening days','Monday – Friday'],['hours','Opening hours','7:45 AM – 12:00 PM'],['about_heading','Our Story heading',"From One Man's Dream to 1,000 Futures 🌟"],['about_intro','Our Story intro paragraph','A story of love, sacrifice, family…']];
+ return `<div class="glass card"><h3>Website text</h3><p class="note">Leave a box empty to keep the website's original text. Saved changes appear on the website automatically.</p>
+ ${F.map(f=>`<p class="note" style="margin-bottom:4px">${f[1]}</p><input id="s_${f[0]}" placeholder="${esc(f[2])}" value="${esc(m[f[0]]||'')}">`).join('')}
+ <div class="err" id="s_err"></div><button class="btn pri" id="s_btn" onclick="saveContent()">Save changes</button></div>
+ <div class="glass card"><h3>Account</h3><p class="note">Change your admin password:</p><input id="np" type="password" placeholder="New password (min 8 characters)"><div class="err" id="p_err"></div><button class="btn" onclick="changePw()">Update password</button></div>`},
+
+// ----- MESSAGES -----
+async messages(){const rows=await must(sb.from('messages').select('*').order('created_at',{ascending:false}));
+ return `<div class="glass card"><h3>Parent messages (${rows.length})</h3><p class="note">Only you can read these. They are saved here whenever someone uses the website's contact form.</p>${rows.length?rows.map(r=>`<div class="item" style="${r.is_read?'':'border-color:#8ab4ff'}"><div class="emo">${r.is_read?'✉️':'📩'}</div><div class="grow"><b>${esc(r.name)} · ${esc(r.phone)}</b><span>Child: ${esc(r.child_name||'-')} (${esc(r.child_age||'-')}) ${r.email?'· '+esc(r.email):''}</span><br><span>${esc(r.message||'(no message)')}</span><br><span style="font-size:.74rem">${esc(new Date(r.created_at).toLocaleString())}</span></div>
+ <div class="acts"><a class="btn sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${esc(String(r.phone).replace(/\D/g,'').replace(/^0/,'94'))}">WhatsApp</a><button class="btn sm" onclick="markMsg('${r.id}',${!r.is_read})">${r.is_read?'Mark unread':'Mark read'}</button><button class="btn danger sm" onclick="delRow('messages','${r.id}')">Delete</button></div></div>`).join(''):'<div class="empty">No messages yet.</div>'}</div>`}
+};
+
+// ---------- actions: gallery ----------
+async function pubGallery(){const files=$('g_f').files,er=$('g_err');er.textContent='';
+ if(!files.length){er.textContent='Choose at least one photo.';return}
+ busy('g_btn',true);let done=0;const album=val('g_a')||'General',cap=val('g_c'),pub=chk('g_p'),ft=chk('g_ft');
+ try{for(const f of files){busy('g_btn',true,`Uploading ${done+1} of ${files.length}…`);
+   const up=await upload(f,'gallery');
+   const {error}=await sb.from('gallery').insert({caption:cap,album,image_path:up.path,image_url:up.url,published:pub,featured:ft});
+   if(error){await sb.storage.from(BUCKET).remove([up.path]);throw new Error('Database save failed: '+errMsg(error))}
+   done++}
+  toast(`✅ ${done} photo${done>1?'s':''} ${pub?'published':'saved as draft'}`);redraw()}
+ catch(e){er.textContent=(done?`${done} uploaded before the error. `:'')+errMsg(e);toast('Upload failed',true);busy('g_btn',false,'Publish')}}
+async function togGal(id,f,v){try{await must(sb.from('gallery').update({[f]:v}).eq('id',id));toast('Updated');redraw()}catch(e){toast(errMsg(e),true)}}
+async function editCap(id){const c=prompt('New caption:');if(c===null)return;try{await must(sb.from('gallery').update({caption:c}).eq('id',id));toast('Caption saved');redraw()}catch(e){toast(errMsg(e),true)}}
+async function delGal(id){if(!confirm('Delete this photo permanently?'))return;
+ try{const r=await must(sb.from('gallery').select('image_path').eq('id',id).single());await rmFile(r.image_path);await must(sb.from('gallery').delete().eq('id',id));toast('Photo deleted');redraw()}catch(e){toast(errMsg(e),true)}}
+async function togRow(t,id,v){try{await must(sb.from(t).update({published:v}).eq('id',id));toast(v?'Published':'Unpublished');redraw()}catch(e){toast(errMsg(e),true)}}
+async function delRow(t,id){if(!confirm('Delete permanently?'))return;try{await must(sb.from(t).delete().eq('id',id));toast('Deleted');if(t==='messages')refreshBadge();redraw()}catch(e){toast(errMsg(e),true)}}
+async function markMsg(id,v){try{await must(sb.from('messages').update({is_read:v}).eq('id',id));refreshBadge();redraw()}catch(e){toast(errMsg(e),true)}}
+
+// ---------- events ----------
+function editEvent(id){const r=window._ev.find(x=>x.id===id);if(!r)return;$('e_h').textContent='Edit event';$('e_id').value=id;$('e_t').value=r.title;$('e_d').value=r.event_date;$('e_tag').value=r.tag;$('e_emo').value=r.emoji;$('e_desc').value=r.description||'';$('e_p').checked=r.published;$('e_pn').textContent='Poster (leave empty to keep the current one):';$('e_btn').textContent='Save changes';$('e_cancel').style.display='';window.scrollTo({top:0,behavior:'smooth'})}
+async function saveEvent(){const er=$('e_err');er.textContent='';if(!val('e_t')||!val('e_d')){er.textContent='Enter a title and a date.';return}
+ busy('e_btn',true,'Saving…');let up=null;const id=val('e_id');
+ try{const row={title:val('e_t'),event_date:val('e_d'),tag:val('e_tag'),emoji:val('e_emo'),description:val('e_desc'),published:chk('e_p')};
+  const f=$('e_f').files[0];let old=null;
+  if(f){up=await upload(f,'events');row.poster_path=up.path;row.poster_url=up.url;if(id)old=window._ev.find(x=>x.id===id)?.poster_path}
+  const q=id?sb.from('events').update(row).eq('id',id):sb.from('events').insert(row);const {error}=await q;
+  if(error){if(up)await sb.storage.from(BUCKET).remove([up.path]);throw new Error('Database save failed: '+errMsg(error))}
+  if(old)try{await rmFile(old)}catch(e){}
+  toast(id?'✅ Event updated':'✅ Event saved'+(row.published?' and published':' as draft'));redraw()}
+ catch(e){er.textContent=errMsg(e);toast('Save failed',true);busy('e_btn',false,id?'Save changes':'Publish event')}}
+async function delEvent(id){if(!confirm('Delete this event?'))return;try{const r=window._ev.find(x=>x.id===id);await rmFile(r?.poster_path);await must(sb.from('events').delete().eq('id',id));toast('Event deleted');redraw()}catch(e){toast(errMsg(e),true)}}
+
+// ---------- announcements ----------
+function editAnn(id){const r=window._an.find(x=>x.id===id);if(!r)return;$('a_h').textContent='Edit announcement';$('a_id').value=id;$('a_t').value=r.title;$('a_b').value=r.body||'';$('a_p').checked=r.published;$('a_btn').textContent='Save changes';$('a_cancel').style.display='';window.scrollTo({top:0,behavior:'smooth'})}
+async function saveAnn(){const er=$('a_err');er.textContent='';if(!val('a_t')){er.textContent='Enter a headline.';return}
+ busy('a_btn',true,'Saving…');const id=val('a_id');
+ try{const row={title:val('a_t'),body:val('a_b'),published:chk('a_p')};
+  await must(id?sb.from('announcements').update(row).eq('id',id):sb.from('announcements').insert(row));
+  toast(id?'✅ Updated':'✅ Announcement '+(row.published?'published':'saved as draft'));redraw()}
+ catch(e){er.textContent=errMsg(e);toast('Save failed',true);busy('a_btn',false,id?'Save changes':'Publish announcement')}}
+
+// ---------- teachers ----------
+function editTeacher(id){const r=window._tc.find(x=>x.id===id);if(!r)return;$('t_h').textContent='Edit teacher';$('t_id').value=id;$('t_n').value=r.name;$('t_r').value=r.role||'';$('t_x').value=r.experience||'';$('t_m').value=r.motto||'';$('t_a').value=r.accent||'purple2';$('t_o').value=r.sort_order;$('t_p').checked=r.published;$('t_btn').textContent='Save changes';$('t_cancel').style.display='';window.scrollTo({top:0,behavior:'smooth'})}
+async function saveTeacher(){const er=$('t_err');er.textContent='';if(!val('t_n')){er.textContent='Enter the teacher\'s name.';return}
+ busy('t_btn',true,'Saving…');const id=val('t_id');let up=null;
+ try{const row={name:val('t_n'),role:val('t_r'),experience:val('t_x'),motto:val('t_m'),accent:val('t_a'),sort_order:parseInt(val('t_o'))||0,published:chk('t_p')};
+  const f=$('t_f').files[0];let old=null;
+  if(f){up=await upload(f,'teachers');row.photo_path=up.path;row.photo_url=up.url;if(id)old=window._tc.find(x=>x.id===id)?.photo_path}
+  const {error}=await (id?sb.from('teachers').update(row).eq('id',id):sb.from('teachers').insert(row));
+  if(error){if(up)await sb.storage.from(BUCKET).remove([up.path]);throw new Error('Database save failed: '+errMsg(error))}
+  if(old)try{await rmFile(old)}catch(e){}
+  toast('✅ Teacher saved');redraw()}
+ catch(e){er.textContent=errMsg(e);toast('Save failed',true);busy('t_btn',false,id?'Save changes':'Save teacher')}}
+async function delTeacher(id){if(!confirm('Delete this teacher profile?'))return;try{const r=window._tc.find(x=>x.id===id);await rmFile(r?.photo_path);await must(sb.from('teachers').delete().eq('id',id));toast('Deleted');redraw()}catch(e){toast(errMsg(e),true)}}
+
+// ---------- site content / account ----------
+async function saveContent(){const er=$('s_err');er.textContent='';busy('s_btn',true,'Saving…');
+ try{const keys=['hero_badge','hours_days','hours','about_heading','about_intro'];
+  await must(sb.from('site_settings').upsert(keys.map(k=>({key:k,value:val('s_'+k),updated_at:new Date().toISOString()})),{onConflict:'key'}));
+  toast('✅ Saved — the website updates automatically');busy('s_btn',false,'Save changes')}
+ catch(e){er.textContent=errMsg(e);toast('Save failed',true);busy('s_btn',false,'Save changes')}}
+async function changePw(){const p=$('np').value,er=$('p_err');er.textContent='';if(p.length<8){er.textContent='Use at least 8 characters.';return}
+ const {error}=await sb.auth.updateUser({password:p});if(error){er.textContent=errMsg(error);return}$('np').value='';toast('✅ Password updated')}
+
+// ---------- boot ----------
+(async()=>{
+ if(!sb){$('setup').style.display='flex';return}
+ try{const {data:{session}}=await sb.auth.getSession();
+  if(session&&await isAdmin()){await start();return}}catch(e){}
+ $('login').style.display='flex'})();
+</script>
+</body>
+</html>
